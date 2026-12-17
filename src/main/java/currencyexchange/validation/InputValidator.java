@@ -11,25 +11,25 @@ public final class InputValidator {
 
     public static void validateCode(String code) {
         if (code.length() != CODE_LENGTH || hasDigit(code) || code.contains(" ")) {
-            throw new IllegalArgumentException("Currency code must consist of exactly 3 Latin letters.");
+            throw new BadRequestException("Currency code must consist of exactly 3 Latin letters.");
         }
     }
 
     public static void validateFullName(String name) {
         if (name.length() > NAME_LENGTH || hasDigit(name) || name.isBlank()) {
-            throw new IllegalArgumentException("The currency name must not exceed 50 characters, contain digits, or be blank.");
+            throw new BadRequestException("The currency name must not exceed 50 characters, contain digits, or be blank.");
         }
     }
 
     public static void validateSign(String sign) {
         if (sign.length() > SIGN_LENGTH || hasDigit(sign) || sign.contains(" ")  || sign.isBlank()) {
-            throw new IllegalArgumentException("The currency sign must not exceed 5 characters, contain digits, or be blank.");
+            throw new BadRequestException("The currency sign must not exceed 5 characters, contain digits, or be blank.");
         }
     }
 
     public static void validateRate(String param) {
         if (hasLetter(param) || param.contains(" ") || param.isBlank() || param.contains("-")) {
-            throw new IllegalArgumentException("The exchange rate must be a positive numerical value.");
+            throw new BadRequestException("The exchange rate must be a positive numerical value.");
         }
     }
 

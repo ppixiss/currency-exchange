@@ -36,31 +36,21 @@ public class CurrenciesServlet extends HttpServlet {
         String sign = request.getParameter("sign");
 
         if (code == null || name == null || sign == null) {
-            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "The required field is missing.");
-            return;
+            throw new BadRequestException("A required form field is missing.");
         }
 
         code = code.trim().toUpperCase();
         name = name.trim();
         sign = sign.trim();
 
-        try {
-            InputValidator.validateCode(code);
-            InputValidator.validateFullName(name);
-            InputValidator.validateSign(sign);
-        } catch (IllegalArgumentException e) {
-            response.sendError(HttpServletResponse.SC_BAD_REQUEST, e.getMessage());
-            return;
-        }
+        InputValidator.validateCode(code);
+        InputValidator.validateFullName(name);
+        InputValidator.validateSign(sign);
 
-        try {
-            CurrencyDto currencyDto = currencyService.add(code, name, sign);
-
-            String jsonResponse = objectMapper.writeValueAsString(currencyDto);
-            response.getWriter().write(jsonResponse);
-        } catch (CurrencyAlreadyExistsException e) {
-            response.sendError(HttpServletResponse.SC_CONFLICT, e.getMessage());
-        }
+        CurrencyDto currencyDto = currencyService.add(code, name, sign);
+        objectMapper.writeValue(response.getWriter(), currencyDto);
     }
+
+    //todo ДОБАВИТЬ ЧТОБЫ БЫЛО ПОФИГ НА РЕГИСТР
 }
 

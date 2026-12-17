@@ -3,8 +3,8 @@ package currencyexchange.service;
 import currencyexchange.dao.CurrencyDao;
 import currencyexchange.dto.CurrencyDto;
 import currencyexchange.entity.Currency;
-import currencyexchange.exceptoin.CurrencyAlreadyExistsException;
-import currencyexchange.exceptoin.CurrencyNotFoundException;
+import currencyexchange.exception.ConflictException;
+import currencyexchange.exception.NotFoundException;
 import currencyexchange.mapper.CurrencyDtoMapper;
 
 import java.util.ArrayList;
@@ -34,16 +34,16 @@ public class CurrencyService {
         return currencyDtos;
     }
 
-    public CurrencyDto findByCode(String code) throws CurrencyNotFoundException {
+    public CurrencyDto findByCode(String code) throws NotFoundException {
         Currency currency = currencyDao.findByCode(code)
-                .orElseThrow(() -> new CurrencyNotFoundException("Currency not found: " + code));
+                .orElseThrow(() -> new NotFoundException("Currency not found: " + code));
 
         return CurrencyDtoMapper.map(currency);
     }
 
     public CurrencyDto add(String code, String fullName, String sign) {
         if (isCodeNotUnique(code)) {
-            throw new CurrencyAlreadyExistsException("Currency already exists: " + code);
+            throw new ConflictException("Currency already exists: " + code);
         }
         Currency currency = currencyDao.add(code, fullName, sign);
 

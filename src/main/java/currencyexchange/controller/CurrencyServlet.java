@@ -2,7 +2,7 @@ package currencyexchange.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import currencyexchange.dto.CurrencyDto;
-import currencyexchange.exceptoin.CurrencyNotFoundException;
+import currencyexchange.exception.BadRequestException;
 import currencyexchange.service.CurrencyService;
 import currencyexchange.validation.InputValidator;
 import jakarta.servlet.annotation.WebServlet;
@@ -21,27 +21,17 @@ public class CurrencyServlet extends HttpServlet {
         response.setContentType("application/json;charset=UTF-8");
         String pathInfo = request.getPathInfo();
 
-        if (pathInfo == null || pathInfo.length() < 2) {
-            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "The currency code is missing");
-            return;
+        if (pathInfo == null) {
+            throw new BadRequestException("Currency code is missing from the URL.");
         }
 
         String code = pathInfo.substring(1);
 
-        try {
-            InputValidator.validateCode(code);
-        } catch (IllegalArgumentException e) {
-            response.sendError(HttpServletResponse.SC_BAD_REQUEST, e.getMessage());
-            return;
-        }
+        InputValidator.validateCode(code);
 
-        try {
-            CurrencyDto currencyDto = currencyService.findByCode(code);
-            String jsonResponse = objectMapper.writeValueAsString(currencyDto);
-            response.getWriter().write(jsonResponse);
-        } catch (CurrencyNotFoundException e) {
-            response.sendError(HttpServletResponse.SC_NOT_FOUND, e.getMessage());
-        }
+        code = code.toUpperCase(); //todo нужно ли выносить в отдельный класс и методы такие привидения к базовому формату?
+
+        CurrencyDto currencyDto = currencyService.findByCode(code);
+        objectMapper.writeValue(response.getWriter(), currencyDto);
     }
-    //todo вынести сообщения в отдельный класс?
 }

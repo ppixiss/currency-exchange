@@ -3,8 +3,9 @@ package currencyexchange.service;
 import currencyexchange.dao.ExchangeRateDao;
 import currencyexchange.dto.ExchangeRateDto;
 import currencyexchange.entity.ExchangeRate;
-import currencyexchange.exceptoin.ExchangeRateNotFoundException;
-import currencyexchange.mapper.CurrencyDtoMapper;
+import currencyexchange.exception.BadRequestException;
+import currencyexchange.exception.ConflictException;
+import currencyexchange.exception.NotFoundException;
 import currencyexchange.mapper.ExchangeRateDtoMapper;
 
 import java.util.ArrayList;
@@ -31,7 +32,7 @@ public class ExchangeRateService {
 
     public ExchangeRateDto findByPairCodes(String baseCurrencyCode, String targetCurrencyCode) {
         ExchangeRate exchangeRate = exchangeRateDao.findByPairCodes(baseCurrencyCode, targetCurrencyCode)
-                .orElseThrow(() -> new ExchangeRateNotFoundException("Exchange rate not found: " + baseCurrencyCode + targetCurrencyCode));
+                .orElseThrow(() -> new NotFoundException("Exchange rate not found: " + baseCurrencyCode + targetCurrencyCode));
         return ExchangeRateDtoMapper.map(exchangeRate);
     }
 

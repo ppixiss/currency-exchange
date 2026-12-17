@@ -2,6 +2,7 @@ package currencyexchange.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import currencyexchange.dto.ExchangeRateDto;
+import currencyexchange.exception.BadRequestException;
 import currencyexchange.service.ExchangeRateService;
 import currencyexchange.validation.InputValidator;
 import jakarta.servlet.annotation.WebServlet;
@@ -24,20 +25,17 @@ public class ExchangeRateServlet extends HttpServlet {
         String pathInfo = request.getPathInfo();
 
         if (pathInfo == null || pathInfo.length() != CURRENCY_PAIR_PATH_LENGTH) {
-            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "The currency pair codes are missing from the address.");
-            return;
+            throw new BadRequestException("The currency pair codes are missing from the address.");
         }
 
         String baseCurrencyCode = pathInfo.substring(FIRST_CODE_START_INDEX, SECOND_CODE_START_INDEX);
         String targetCurrencyCode = pathInfo.substring(SECOND_CODE_START_INDEX);
 
-        try {
-            InputValidator.validateCode(baseCurrencyCode);
-            InputValidator.validateCode(targetCurrencyCode);
-        } catch (IllegalArgumentException e) {
-            response.sendError(HttpServletResponse.SC_BAD_REQUEST, e.getMessage());
-            return;
-        }
+        InputValidator.validateCode(baseCurrencyCode);
+        InputValidator.validateCode(targetCurrencyCode);
+
+        baseCurrencyCode = baseCurrencyCode.toUpperCase();
+        targetCurrencyCode = targetCurrencyCode.toUpperCase();
 
         ExchangeRateDto exchangeRateDto = exchangeRateService.findByPairCodes(baseCurrencyCode, targetCurrencyCode);
 
