@@ -1,5 +1,7 @@
 package currencyexchange.validation;
 
+import currencyexchange.exception.BadRequestException;
+
 public final class InputValidator {
     private static final int CODE_LENGTH = 3;
     private static final int SIGN_LENGTH = 5;

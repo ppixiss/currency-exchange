@@ -1,4 +1,4 @@
-package currencyexchange.exceptoin;
+package currencyexchange.exception;
 
 public class DaoException extends RuntimeException {
 

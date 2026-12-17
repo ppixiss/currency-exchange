@@ -1,7 +1,7 @@
 package currencyexchange.dao;
 
 import currencyexchange.entity.Currency;
-import currencyexchange.exceptoin.DaoException;
+import currencyexchange.exception.DaoException;
 import currencyexchange.util.ConnectionManager;
 
 import java.sql.ResultSet;

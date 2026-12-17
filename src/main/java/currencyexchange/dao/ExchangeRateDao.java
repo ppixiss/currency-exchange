@@ -2,7 +2,7 @@ package currencyexchange.dao;
 
 import currencyexchange.entity.Currency;
 import currencyexchange.entity.ExchangeRate;
-import currencyexchange.exceptoin.DaoException;
+import currencyexchange.exception.DaoException;
 import currencyexchange.util.ConnectionManager;
 
 import java.sql.ResultSet;
@@ -65,7 +65,7 @@ public class ExchangeRateDao {
 
             ExchangeRate exchangeRate = null;
 
-            if (resultSet.next()){
+            if (resultSet.next()) {
                 exchangeRate = createExchangeRate(resultSet);
             }
             return Optional.ofNullable(exchangeRate);

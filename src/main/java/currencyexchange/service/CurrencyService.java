@@ -52,7 +52,6 @@ public class CurrencyService {
 
     private boolean isCodeNotUnique(String code) {
         Optional<Currency> currency = currencyDao.findByCode(code);
-
         return currency.isPresent();
     }
  }

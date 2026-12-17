@@ -16,16 +16,16 @@ import java.io.IOException;
 public class CurrencyServlet extends HttpServlet {
     CurrencyService currencyService = CurrencyService.getInstance();
     private final ObjectMapper objectMapper = new ObjectMapper();
+    private static final int PATH_PREFIX_LENGTH = 1;
 
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        response.setContentType("application/json;charset=UTF-8");
         String pathInfo = request.getPathInfo();
 
         if (pathInfo == null) {
             throw new BadRequestException("Currency code is missing from the URL.");
         }
 
-        String code = pathInfo.substring(1);
+        String code = pathInfo.substring(PATH_PREFIX_LENGTH);
 
         InputValidator.validateCode(code);
 

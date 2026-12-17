@@ -21,7 +21,6 @@ public class ExchangeRateServlet extends HttpServlet {
     private static final int SECOND_CODE_START_INDEX = 4;
 
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        response.setContentType("application/json;charset=UTF-8");
         String pathInfo = request.getPathInfo();
 
         if (pathInfo == null || pathInfo.length() != CURRENCY_PAIR_PATH_LENGTH) {
@@ -38,8 +37,6 @@ public class ExchangeRateServlet extends HttpServlet {
         targetCurrencyCode = targetCurrencyCode.toUpperCase();
 
         ExchangeRateDto exchangeRateDto = exchangeRateService.findByPairCodes(baseCurrencyCode, targetCurrencyCode);
-
-        String jsonResponse = objectMapper.writeValueAsString(exchangeRateDto);
-        response.getWriter().write(jsonResponse);
+        objectMapper.writeValue(response.getWriter(), exchangeRateDto);
     }
 }
