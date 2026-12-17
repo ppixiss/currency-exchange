@@ -5,8 +5,10 @@ import currencyexchange.entity.ExchangeRate;
 import currencyexchange.exception.DaoException;
 import currencyexchange.util.ConnectionManager;
 
+import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -32,6 +34,10 @@ public class ExchangeRateDao {
     private static final String FIND_BY_CURRENCY_CODES = FIND_ALL_SQL + """
              WHERE base_code = ?
             AND target_code = ?
+            """;
+    private static final String ADD_NEW_RATE_SQL = """
+            INSERT INTO exchange_rates (base_currency_id, target_currency_id, rate)
+            VALUES (?, ?, ?)
             """;
 
     public static ExchangeRateDao getInstance() {
@@ -74,7 +80,29 @@ public class ExchangeRateDao {
         }
     }
 
-    //public ExchangeRate()
+    public int add(int baseCurrencyId, int targetCurrencyId, BigDecimal rate) {
+        try (var connection = ConnectionManager.open();
+             var pStatement = connection.prepareStatement(ADD_NEW_RATE_SQL, Statement.RETURN_GENERATED_KEYS)) {
+
+            pStatement.setInt(1, baseCurrencyId);
+            pStatement.setInt(2, targetCurrencyId);
+            pStatement.setBigDecimal(3, rate);
+
+            pStatement.executeUpdate();
+            var key = pStatement.getGeneratedKeys();
+
+            ExchangeRate exchangeRate = null;
+
+            if (!key.next()) {
+                throw new DaoException("Failed to retrieve generated key");
+            }
+
+            return key.getInt(1);
+
+        } catch (SQLException e) {
+            throw new DaoException(e);
+        }
+    }
 
     private ExchangeRateDao() {
     }
@@ -96,5 +124,5 @@ public class ExchangeRateDao {
                 baseCurrency,
                 targetCurrency,
                 resultSet.getBigDecimal("rate"));
-    }
+    }  //todo подумать над названием? Тут будто не про Entity
 }
