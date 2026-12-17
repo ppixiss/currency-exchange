@@ -11,6 +11,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.util.List;
 
 @WebServlet("/exchangeRates")
@@ -22,5 +23,28 @@ public class ExchangeRatesServlet extends HttpServlet {
         List<ExchangeRateDto> ratesDtos = exchangeRateService.findAll();
 
         objectMapper.writeValue(response.getWriter(), ratesDtos);
+    }
+
+    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        String baseCurrencyCode = request.getParameter("baseCurrencyCode");
+        String targetCurrencyCode = request.getParameter("targetCurrencyCode");
+        String parameter = request.getParameter("rate");
+
+        if (baseCurrencyCode == null || targetCurrencyCode == null || parameter == null) {
+            throw new BadRequestException("The required field is missing.");
+        }
+
+        baseCurrencyCode = baseCurrencyCode.trim().toUpperCase();
+        targetCurrencyCode = targetCurrencyCode.trim().toUpperCase();
+        parameter = parameter.replace(',','.');
+
+        InputValidator.validateCode(baseCurrencyCode);
+        InputValidator.validateCode(targetCurrencyCode);
+        InputValidator.validateRate(parameter);
+
+        BigDecimal rate = new BigDecimal(parameter);
+
+        ExchangeRateDto exchangeRateDto = exchangeRateService.add(baseCurrencyCode, targetCurrencyCode, rate);
+        objectMapper.writeValue(response.getWriter(), exchangeRateDto);
     }
 }
